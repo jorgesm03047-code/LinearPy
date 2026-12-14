@@ -10,22 +10,22 @@ import { validateExercise } from './exercise';
  * Ejemplo: https://linearpy.pages.dev/#/matrices?d=eyJ0YWIiOiJzZWwifQ
  */
 
-export type RouteId =
-  'inicio' | 'vectores' | 'matrices' | 'transformaciones' | 'diagonalizacion' | 'referencias';
-
-export const ROUTES: RouteId[] = [
+export const ROUTES = [
   'inicio',
   'vectores',
   'matrices',
+  'espacios',
   'transformaciones',
   'diagonalizacion',
   'referencias',
-];
+] as const;
+export type RouteId = (typeof ROUTES)[number];
 
 export interface ParsedHash {
   route: RouteId;
   data: unknown;
   invalid?: boolean;
+  openSystems?: boolean;
 }
 
 /** Codifica texto UTF-8 en base64 apto para URL (sin +, / ni =). */
@@ -65,10 +65,14 @@ export function decodeState(encoded: string): unknown {
 export function parseHash(hash: string): ParsedHash {
   const clean = hash.replace(/^#\/?/, '');
   const [path, query = ''] = clean.split('?');
-  const route = (ROUTES as string[]).includes(path) ? (path as RouteId) : 'inicio';
-  const d = new URLSearchParams(query).get('d');
+  const route = (ROUTES as readonly string[]).includes(path) ? (path as RouteId) : 'inicio';
+  const params = new URLSearchParams(query);
+  const d = params.get('d');
   const decoded = d ? decodeState(d) : null;
   const valid = d ? validateExercise(route, decoded) : true;
+  if (!d && route === 'matrices' && params.get('modo') === 'sistemas') {
+    return { route, data: null, openSystems: true };
+  }
   return { route, data: valid ? decoded : null, invalid: !valid };
 }
 

@@ -1,3 +1,4 @@
+import { alignedEquations } from './latex';
 import { Rational } from './rational';
 import { cols, gaussJordan, rows, type GaussJordanResult, type Matrix } from './matrix';
 
@@ -14,6 +15,8 @@ export interface SystemResult {
   kind: SystemKind;
   /** Una línea LaTeX por incógnita, por ejemplo x_2 = 3 - 2t_1. */
   solution: string[];
+  coordinates: string[];
+  parameters: string[];
   /** Renglón que produce la contradicción 0 = c cuando el sistema es incompatible. */
   contradictionRow?: number;
 }
@@ -59,24 +62,20 @@ export function solveSystem(aug: Matrix): SystemResult {
       unknowns: n,
       kind: 'incompatible',
       solution: [],
+      coordinates: [],
+      parameters: [],
       contradictionRow,
     };
   }
 
   const free = Array.from({ length: n }, (_, j) => j).filter((j) => !pivots.includes(j));
   const paramName = new Map(free.map((j, k) => [j, free.length === 1 ? 't' : `t_{${k + 1}}`]));
-  const solution: string[] = [];
-
-  for (let j = 0; j < n; j++) {
+  const coordinates = Array.from({ length: n }, (_, j) => {
     const r = pivots.indexOf(j);
-    if (r === -1) {
-      solution.push(`x_{${j + 1}} = ${paramName.get(j)}`);
-      continue;
-    }
-    // X_j = b_r - suma de los coeficientes de las variables libres
+    if (r === -1) return paramName.get(j)!;
     const terms = free.map((f) => ({ coef: rref[r][f].neg(), symbol: paramName.get(f)! }));
-    solution.push(`x_{${j + 1}} = ${linearCombinationLatex(rref[r][n], terms)}`);
-  }
+    return linearCombinationLatex(rref[r][n], terms);
+  });
 
   return {
     reduction,
@@ -84,6 +83,24 @@ export function solveSystem(aug: Matrix): SystemResult {
     rankAug,
     unknowns: n,
     kind: rankA === n ? 'unica' : 'infinitas',
-    solution,
+    solution: coordinates.map((expression, j) => `x_{${j + 1}} = ${expression}`),
+    coordinates,
+    parameters: [...paramName.values()],
   };
+}
+
+export function solutionSetLatex(system: SystemResult, name = 'S') {
+  if (system.kind === 'incompatible') return `${name} = \\varnothing`;
+  const { coordinates, parameters, rankA, unknowns } = system;
+  const realSpace = unknowns === 1 ? '\\mathbb{R}' : `\\mathbb{R}^{${unknowns}}`;
+  if (rankA === 0) return `${name} = ${realSpace}`;
+  const tuple = coordinates.length === 1 ? coordinates[0] : `(${coordinates.join(',\\,')})`;
+  const condition = parameters.length ? ` \\mid ${parameters.join(',\\,')} \\in \\mathbb{R}` : '';
+  return `${name} = \\left\\{${tuple}${condition}\\right\\}`;
+}
+
+export function systemEquationsLatex(system: SystemResult, variable = 'x') {
+  return alignedEquations(
+    system.coordinates.map((expression, j) => `${variable}_{${j + 1}} &= ${expression}`),
+  );
 }

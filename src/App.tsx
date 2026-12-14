@@ -1,12 +1,21 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { buildHash, parseHash, type RouteId } from './core/share';
-import { DEFAULTS, isExerciseRoute, readDrafts, validateExercise } from './core/exercise';
+import {
+  DEFAULTS,
+  isExerciseRoute,
+  readDrafts,
+  validateExercise,
+  type MatrixState,
+} from './core/exercise';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { ShareModal } from './components/share/ShareModal';
 import { InicioModule } from './modules/InicioModule';
 const VectoresModule = lazy(() =>
   import('./modules/VectoresModule').then((m) => ({ default: m.VectoresModule })),
+);
+const EspaciosModule = lazy(() =>
+  import('./modules/EspaciosModule').then((m) => ({ default: m.EspaciosModule })),
 );
 const MatricesModule = lazy(() =>
   import('./modules/MatricesModule').then((m) => ({ default: m.MatricesModule })),
@@ -39,7 +48,15 @@ export const App: React.FC = () => {
       else if (parsed.data && validateExercise(parsed.route, parsed.data)) {
         setStates((prev) => ({ ...prev, [parsed.route]: parsed.data }));
         setNotice('Ejercicio compartido cargado. Puedes editarlo y explorar el procedimiento.');
-      } else setNotice('');
+      } else {
+        if (parsed.openSystems) {
+          setStates((prev) => ({
+            ...prev,
+            matrices: { ...(prev.matrices as MatrixState), tab: 'sel' },
+          }));
+        }
+        setNotice('');
+      }
     };
     handleHash();
     window.addEventListener('hashchange', handleHash);
@@ -61,8 +78,14 @@ export const App: React.FC = () => {
       history.replaceState(null, '', buildHash(route, state));
     }
   };
-  const navigate = (next: RouteId) => {
-    window.location.hash = buildHash(next);
+  const navigate = (next: RouteId, openSystems = false) => {
+    window.location.hash = openSystems ? '#/matrices?modo=sistemas' : buildHash(next);
+    if (openSystems) {
+      setStates((prev) => ({
+        ...prev,
+        matrices: { ...(prev.matrices as MatrixState), tab: 'sel' },
+      }));
+    }
     setRoute(next);
     setNotice('');
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -103,6 +126,9 @@ export const App: React.FC = () => {
           {route === 'inicio' && <InicioModule onNavigate={navigate} />}
           {route === 'vectores' && (
             <VectoresModule initialState={states.vectores} onStateChange={update} />
+          )}
+          {route === 'espacios' && (
+            <EspaciosModule initialState={states.espacios} onStateChange={update} />
           )}
           {route === 'matrices' && (
             <MatricesModule initialState={states.matrices} onStateChange={update} />

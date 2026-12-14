@@ -10,25 +10,28 @@
 
 [Ver la experiencia móvil](docs/previews/mobile.png)
 
-## Explora
+## Empieza un ejercicio
 
-- **Vectores y geometría:** normas, productos, ángulos, rectas, planos y una escena 3D que puedes explorar con ratón, tacto o teclado.
-- **Matrices y sistemas:** determinantes, inversas, eliminación de Gauss-Jordan, clasificación de sistemas e independencia lineal.
-- **Transformaciones lineales:** núcleo, imagen, rango, nulidad y visualización 2D de rotaciones, escalas, cizallamientos y reflexiones.
-- **Diagonalización:** polinomio característico, autovalores, espacios propios y factorización cuando se puede calcular exactamente.
+En la portada, elige **Probar un sistema de ecuaciones** para abrir el editor de sistemas o **Explorar temas** para ir a las cuatro unidades. También puedes mover el control de la demostración para ver cómo una transformación cambia el cuadrado.
+
+- **Vectores:** normas, productos, ángulos, rectas, planos y una escena 3D que puedes explorar con ratón, tacto o teclado.
+- **Espacios vectoriales:** comprueba si un vector es combinación lineal de otros y calcula una base y la dimensión del subespacio generado. Con **Gram–Schmidt** puedes construir una base ortogonal y normalizarla para obtener una base ortonormal.
+- **Transformaciones lineales:** calcula núcleo, imagen, rango y nulidad. Explora rotaciones, escalas, cizallamientos y reflexiones en 2D, cambia las coordenadas de un vector y la matriz de una transformación entre dos bases de dimensión 2 o 3, o rota y escala una imagen de ejemplo o de tu dispositivo.
+- **Valores y vectores propios:** explora el polinomio característico, los espacios propios y la diagonalización exacta cuando el motor puede calcularla. En **Explora PageRank**, cambia las conexiones entre cuatro páginas y observa sus puntuaciones en cada iteración.
+- **Herramientas:** resuelve sistemas lineales, comprueba la independencia lineal y calcula determinantes, inversas y reducciones de Gauss–Jordan. El resultado distingue solución única, conjunto vacío e infinitas soluciones e indica cuándo los parámetros pueden tomar cualquier valor real.
 - **Biblioteca:** recursos audiovisuales organizados por tema.
 
-En cada espacio puedes editar los datos, revisar el resultado y desplegar el procedimiento a tu ritmo. La interfaz se adapta a teléfonos, tabletas y computadoras. Los editores aceptan fracciones exactas y pegado de celdas desde una hoja de cálculo.
+El botón **Zoom** en la barra superior amplía el texto y las fórmulas hasta el 200 %. Incluye controles para aumentar, reducir y restablecer el tamaño, y guarda la última elección en el navegador. Los editores aceptan fracciones exactas y pegado de celdas desde una hoja de cálculo.
 
 ## Comparte y continúa
 
 Los ejercicios se pueden compartir mediante un enlace o un código QR. Los borradores se guardan en el almacenamiento local del navegador; no hay cuentas de estudiantes ni una base de datos que recoja sus ejercicios.
 
-El botón **Descargar PDF** guarda los datos actuales, el resultado y el procedimiento completo, incluidos los pasos cerrados en pantalla. El documento contiene un enlace para volver al ejercicio. Puedes descargarlo o abrirlo en el visor de tu navegador para compartirlo desde el móvil. La escena 3D se consulta mediante el enlace interactivo.
+El botón **Descargar PDF** guarda los datos actuales, el resultado y el procedimiento completo, incluidos los pasos cerrados en pantalla. El documento contiene un enlace para volver al ejercicio. Puedes descargarlo o abrirlo en el visor de tu navegador para compartirlo desde el móvil. Las ecuaciones de varios renglones conservan la alineación de los signos de igualdad en el PDF. La escena 3D se consulta mediante el enlace interactivo. Los enlaces de la práctica con imágenes guardan ángulo y escala. Las imágenes cargadas desde tu dispositivo se procesan localmente y el enlace abre la imagen de ejemplo.
 
 ## Precisión
 
-El motor conserva fracciones exactas y ciertos radicales. Cuando una operación usa aproximaciones —como algunos ángulos, representaciones geométricas o raíces de polinomios— la interfaz las identifica. La diagonalización exacta se limita a casos con autovalores racionales calculables por el motor; alcanzar un límite de búsqueda no demuestra que una raíz sea irracional.
+El motor conserva fracciones exactas y ciertos radicales. Cuando una operación usa aproximaciones —como algunos ángulos, representaciones geométricas o raíces de polinomios— la interfaz las identifica. PageRank calcula cada iteración con fracciones exactas y muestra los porcentajes redondeados. La diagonalización exacta se limita a casos con autovalores racionales calculables por el motor; alcanzar un límite de búsqueda no demuestra que una raíz sea irracional.
 
 ## Condiciones de uso e identidad visual
 

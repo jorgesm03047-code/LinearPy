@@ -1,14 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { RouteId } from '../../core/share';
 
-const ITEMS: { id: RouteId; label: string; caption: string; mark: string }[] = [
-  { id: 'inicio', label: 'Tu laboratorio', caption: 'Explora y empieza', mark: '⌂' },
-  { id: 'vectores', label: 'Vectores y geometría', caption: 'Capítulo 01', mark: '↗' },
-  { id: 'matrices', label: 'Matrices y sistemas', caption: 'Capítulo 02', mark: '▦' },
-  { id: 'transformaciones', label: 'Transformaciones', caption: 'Capítulo 03', mark: '↔' },
-  { id: 'diagonalizacion', label: 'Diagonalización', caption: 'Capítulo 04', mark: 'λ' },
-  { id: 'referencias', label: 'Biblioteca', caption: 'Recursos para aprender', mark: '≡' },
-];
+import { TOPICS } from '../../core/topics';
+import { ZoomControl } from './ZoomControl';
+
+const HOME = { id: 'inicio', title: 'Inicio', mark: '⌂' } as const;
+const TOOLS = [
+  { id: 'matrices', title: 'Matrices y sistemas', mark: '▦' },
+  { id: 'referencias', title: 'Biblioteca', mark: '≡' },
+] as const;
+const ITEMS = [HOME, ...TOPICS, ...TOOLS];
+
 export const Header: React.FC<{
   currentRoute: RouteId;
   onNavigate: (route: RouteId) => void;
@@ -74,7 +76,7 @@ export const Header: React.FC<{
           document.getElementById('main-content')?.focus();
         }}
       >
-        Saltar al ejercicio
+        Saltar al contenido
       </a>
       <header className="topbar">
         <div className="topbar-context">
@@ -82,9 +84,9 @@ export const Header: React.FC<{
             className="icon-button mobile-menu"
             type="button"
             ref={menuRef}
-            aria-label="Abrir capítulos"
+            aria-label="Abrir menú"
             aria-expanded={open}
-            aria-controls="chapter-navigation"
+            aria-controls="site-navigation"
             onClick={() => setOpen(true)}
           >
             <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -93,28 +95,27 @@ export const Header: React.FC<{
           </button>
           <span className="topbar-product">LinearPy</span>
           <span className="topbar-divider">/</span>
-          <span>{ITEMS.find((i) => i.id === currentRoute)?.label}</span>
+          <span className="topbar-route">{ITEMS.find((i) => i.id === currentRoute)?.title}</span>
         </div>
-        <button type="button" className="btn btn-outline share-button" onClick={onOpenShare}>
-          Compartir <span aria-hidden="true">↗</span>
-        </button>
+        <div className="topbar-actions">
+          <ZoomControl />
+          <button type="button" className="btn btn-outline share-button" onClick={onOpenShare}>
+            Compartir
+          </button>
+        </div>
       </header>
       {open && (
-        <button
-          className="nav-backdrop"
-          aria-label="Cerrar capítulos"
-          onClick={() => setOpen(false)}
-        />
+        <button className="nav-backdrop" aria-label="Cerrar menú" onClick={() => setOpen(false)} />
       )}
       <aside
-        id="chapter-navigation"
+        id="site-navigation"
         ref={sidebarRef}
         inert={mobile && !open}
         aria-hidden={mobile && !open}
         className={`sidebar${open ? ' is-open' : ''}`}
         role={open ? 'dialog' : undefined}
         aria-modal={open || undefined}
-        aria-label="Capítulos de LinearPy"
+        aria-label="Menú de LinearPy"
       >
         <a href="#/" className="brand" onClick={(e) => navigate(e, 'inicio')}>
           <span className="brand-symbol" aria-hidden="true">
@@ -127,39 +128,32 @@ export const Header: React.FC<{
         </a>
         <button
           className="icon-button close-navigation"
-          aria-label="Cerrar capítulos"
+          aria-label="Cerrar menú"
           type="button"
           onClick={() => setOpen(false)}
         >
           ×
         </button>
-        <div className="nav-section-label">Espacio de aprendizaje</div>
         <nav aria-label="Navegación principal">
           {ITEMS.map((item) => (
-            <a
-              key={item.id}
-              href={item.id === 'inicio' ? '#/' : `#/${item.id}`}
-              onClick={(e) => navigate(e, item.id)}
-              className={`nav-item${currentRoute === item.id ? ' active' : ''}`}
-              aria-current={currentRoute === item.id ? 'page' : undefined}
-            >
-              <span className="nav-mark" aria-hidden="true">
-                {item.mark}
-              </span>
-              <span>
-                <strong>{item.label}</strong>
-                <small>{item.caption}</small>
-              </span>
-              {currentRoute === item.id && <span className="nav-dot" />}
-            </a>
+            <React.Fragment key={item.id}>
+              {item.id === TOPICS[0].id && <p className="nav-section-label">Temas</p>}
+              {item.id === TOOLS[0].id && <p className="nav-section-label">Herramientas</p>}
+              <a
+                href={item.id === 'inicio' ? '#/' : `#/${item.id}`}
+                onClick={(e) => navigate(e, item.id)}
+                className={`nav-item${currentRoute === item.id ? ' active' : ''}`}
+                aria-current={currentRoute === item.id ? 'page' : undefined}
+              >
+                <span className="nav-mark" aria-hidden="true">
+                  {item.mark}
+                </span>
+                <strong>{item.title}</strong>
+              </a>
+            </React.Fragment>
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <p>
-            Aprende el proceso.
-            <br />
-            <strong>Comprende el resultado.</strong>
-          </p>
           <div className="institution-logos">
             <img src="/brand/buap-logo-positivo.png" alt="BUAP" width="90" height="38" />
             <img

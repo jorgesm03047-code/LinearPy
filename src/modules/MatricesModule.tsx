@@ -8,7 +8,7 @@ import {
   ratLatex,
   RationalRing,
 } from '../core/matrix';
-import { solveSystem } from '../core/systems';
+import { solutionSetLatex, solveSystem, systemEquationsLatex } from '../core/systems';
 import { DEFAULTS, useExercise, type ModuleProps } from '../core/exercise';
 import { MatrixGrid } from '../components/math/MatrixGrid';
 import { StepAccordion } from '../components/math/StepAccordion';
@@ -54,7 +54,7 @@ export function MatricesModule(props: ModuleProps) {
   const square = a && a.length === a[0].length;
   return (
     <div>
-      <ModuleHeading chapter="Capítulo 02" title="Matrices y sistemas">
+      <ModuleHeading section="Herramientas" title="Matrices y sistemas">
         De una cuadrícula de números a una solución que puedes explicar.
       </ModuleHeading>
       <Tabs
@@ -172,9 +172,17 @@ export function MatricesModule(props: ModuleProps) {
                       Incógnitas <strong>{data.system.unknowns}</strong>
                     </span>
                   </div>
-                  {data.system.solution.map((sol, i) => (
-                    <Latex key={i} math={sol} block />
-                  ))}
+                  {data.system.solution.length > 0 && (
+                    <Latex math={systemEquationsLatex(data.system)} block />
+                  )}
+                  <Latex math={solutionSetLatex(data.system)} block />
+                  {data.system.kind === 'infinitas' && (
+                    <p>
+                      {data.system.parameters.length === 1
+                        ? 'El parámetro puede tomar cualquier valor real.'
+                        : 'Cada parámetro puede tomar cualquier valor real de forma independiente.'}
+                    </p>
+                  )}
                   {data.system.kind === 'incompatible' && (
                     <Note warning>
                       Una fila representa una contradicción: cero es igual a un número distinto de

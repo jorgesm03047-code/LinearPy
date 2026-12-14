@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { alignStepMath } from '../../core/latex';
 import type { Step } from '../../core/types';
 import { Latex } from './Latex';
 function InlineMath({ text }: { text: string }) {
@@ -68,11 +69,12 @@ export function StepAccordion({
 }) {
   const [expanded, setExpanded] = useState<boolean | null>(null);
   if (!steps.length) return null;
+  const formatted = steps.map((step) => ({ ...step, math: step.math && alignStepMath(step.math) }));
   return (
     <section
       className="procedure"
       data-pdf-steps={JSON.stringify(
-        steps.map(({ title, detail, math }) => ({ title, detail, math })),
+        formatted.map(({ title, detail, math }) => ({ title, detail, math })),
       )}
     >
       <div className="procedure-heading">
@@ -90,7 +92,7 @@ export function StepAccordion({
         explicación.
       </p>
       <div className="steps-list">
-        {steps.map((step, i) => (
+        {formatted.map((step, i) => (
           <StepItem key={i} step={step} index={i} expanded={expanded} />
         ))}
       </div>

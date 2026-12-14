@@ -26,25 +26,18 @@ const VideoCard: React.FC<VideoCardProps> = ({ title, url, author, desc }) => (
 export const ReferenciasModule: React.FC = () => {
   return (
     <div>
-      <ModuleHeading chapter="Biblioteca" title="Otra forma de comprender">
+      <ModuleHeading section="Biblioteca" title="Recursos de álgebra lineal">
         Videos y explicaciones para conectar el cálculo con su intuición geométrica.
       </ModuleHeading>
-      {/* Capitulo 1 */}
       <div className="resource-section">
         <h3 style={{ color: 'var(--navy-900)', marginBottom: 'var(--s-4)' }}>
-          Capítulo 1: Vectores y Geometría Analítica
+          Vectores y geometría
         </h3>
         <VideoCard
           title="Vectores: qué son y para qué sirven (Cap. 1)"
           url="https://www.youtube.com/watch?v=fNk_zzaMoSs"
           author="3Blue1Brown"
           desc="Introducción visual a los vectores desde múltiples perspectivas: geométrica, matricial y algebraica en el espacio euclidiano."
-        />
-        <VideoCard
-          title="Combinaciones lineales, span y bases (Cap. 2)"
-          url="https://www.youtube.com/watch?v=k7RM-ot2NWY"
-          author="3Blue1Brown"
-          desc="Intuición geométrica del espacio generado por un conjunto de vectores y significado fundamental de una base."
         />
         <VideoCard
           title="Producto punto y producto cruz (Cap. 9 y 10)"
@@ -60,10 +53,21 @@ export const ReferenciasModule: React.FC = () => {
         />
       </div>
 
-      {/* Capitulo 2 */}
       <div className="resource-section">
         <h3 style={{ color: 'var(--navy-900)', marginBottom: 'var(--s-4)' }}>
-          Capítulo 2: Matrices y Sistemas de Ecuaciones Lineales
+          Espacios vectoriales
+        </h3>
+        <VideoCard
+          title="Combinaciones lineales, span y bases (Cap. 2)"
+          url="https://www.youtube.com/watch?v=k7RM-ot2NWY"
+          author="3Blue1Brown"
+          desc="Intuición geométrica del espacio generado por un conjunto de vectores y significado fundamental de una base."
+        />
+      </div>
+
+      <div className="resource-section">
+        <h3 style={{ color: 'var(--navy-900)', marginBottom: 'var(--s-4)' }}>
+          Matrices y sistemas
         </h3>
         <VideoCard
           title="Eliminación Gaussiana y método de Gauss-Jordan"
@@ -85,10 +89,9 @@ export const ReferenciasModule: React.FC = () => {
         />
       </div>
 
-      {/* Capitulo 3 */}
       <div className="resource-section">
         <h3 style={{ color: 'var(--navy-900)', marginBottom: 'var(--s-4)' }}>
-          Capítulo 3: Transformaciones Lineales
+          Transformaciones lineales
         </h3>
         <VideoCard
           title="Transformaciones lineales (Cap. 3)"
@@ -104,10 +107,9 @@ export const ReferenciasModule: React.FC = () => {
         />
       </div>
 
-      {/* Capitulo 4 */}
       <div className="resource-section">
         <h3 style={{ color: 'var(--navy-900)', marginBottom: 'var(--s-4)' }}>
-          Capítulo 4: Diagonalización y Análisis Espectral
+          Valores y vectores propios
         </h3>
         <VideoCard
           title="Autovalores y Autovectores (Cap. 14)"

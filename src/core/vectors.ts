@@ -182,7 +182,8 @@ export function lineSteps(p0: Vec3, d: Vec3): Step[] {
   const steps: Step[] = [
     {
       title: 'Ecuación vectorial',
-      detail: 'Al punto fijo le sumamos el vector director multiplicado por un parámetro t.',
+      detail:
+        'Al punto fijo le sumamos el vector director multiplicado por un parámetro t que puede tomar cualquier valor real.',
       math: [
         '\\vec{r}(t) = \\vec{P}_0 + t\\,\\vec{d}',
         `\\vec{r}(t) = ${col(p0)} + t${col(d)} = \\begin{pmatrix} ${sum.join(' \\\\ ')} \\end{pmatrix}`,
@@ -191,7 +192,7 @@ export function lineSteps(p0: Vec3, d: Vec3): Step[] {
     {
       title: 'Ecuaciones paramétricas',
       detail: 'Separamos la ecuación vectorial componente por componente.',
-      math: sum.map((s, i) => `${axes[i]} = ${s}`),
+      math: [...sum.map((s, i) => `${axes[i]} = ${s}`), 't \\in \\mathbb{R}'],
     },
   ];
 

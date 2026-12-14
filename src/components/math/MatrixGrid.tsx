@@ -6,6 +6,7 @@ interface MatrixGridProps {
   augment?: number;
   label?: string;
   minDim?: number;
+  minCols?: number;
   maxDim?: number;
   allowResize?: boolean;
   onResize?: (rows: number, cols: number) => void;
@@ -18,6 +19,7 @@ export function MatrixGrid({
   augment = 0,
   label = 'Matriz',
   minDim = 2,
+  minCols = minDim,
   maxDim = 5,
   allowResize = true,
   onResize,
@@ -107,8 +109,8 @@ export function MatrixGrid({
                   onChange={(e) => resize(m, Number(e.target.value) + augment)}
                 >
                   {Array.from(
-                    { length: maxDim - augment - (augment ? 1 : minDim) + 1 },
-                    (_, i) => i + (augment ? 1 : minDim),
+                    { length: maxDim - augment - (augment ? 1 : minCols) + 1 },
+                    (_, i) => i + (augment ? 1 : minCols),
                   ).map((v) => (
                     <option key={v} value={v}>
                       {v}

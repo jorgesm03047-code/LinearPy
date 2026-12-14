@@ -67,7 +67,7 @@ export function VectoresModule(props: ModuleProps) {
   const geometry = s.tab === 'rectas';
   return (
     <div>
-      <ModuleHeading chapter="Capítulo 01" title="Vectores y geometría">
+      <ModuleHeading section="Temas" title="Vectores y geometría">
         Calcula, interpreta y mira qué ocurre en el espacio.
       </ModuleHeading>
       <Tabs

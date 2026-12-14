@@ -3,18 +3,18 @@ import { Latex } from '../math/Latex';
 import { Rational } from '../../core/rational';
 
 export function ModuleHeading({
-  chapter,
+  section,
   title,
   children,
 }: {
-  chapter: string;
+  section: string;
   title: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="module-heading">
       <div className="eyebrow">
-        {chapter} <span>/</span> Cuaderno de trabajo
+        {section} <span>/</span> Cuaderno de trabajo
       </div>
       <h1>{title}</h1>
       <p>{children}</p>
@@ -31,7 +31,7 @@ export function Tabs<T extends string>({
   items: { id: T; label: string }[];
 }) {
   return (
-    <nav className="workspace-tabs" aria-label="Operaciones del capítulo">
+    <nav className="workspace-tabs" aria-label="Operaciones del tema">
       {items.map((item) => (
         <button
           type="button"
