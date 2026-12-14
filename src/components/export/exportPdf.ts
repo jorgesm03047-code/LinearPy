@@ -19,6 +19,7 @@ const STYLES = `
 .pdf-report td, .pdf-report th { border: 1px solid #bcc8cf; padding: 10px 6px; text-align: center; overflow-wrap: anywhere; }
 .pdf-report .augmented-cell { border-left: 3px solid #406179; }
 .pdf-report img { display: block; max-width: 400px; width: 100%; height: auto; margin: auto; }
+.pdf-report .katex .pdf-delimiter { display: block; position: absolute; width: 100%; height: inherit; max-width: none; margin: 0; }
 .pdf-report .pdf-muted { color: #506575; font-size: 14px; }
 `;
 
@@ -256,6 +257,26 @@ function drawExerciseQr(
   pdf.text('El enlace conserva los datos de este ejercicio.', 15, y + 16);
 }
 
+/** Fija el tamaño del SVG antes de que html2canvas lo convierta en una imagen. */
+function prepareDelimiters(report: HTMLElement) {
+  const serializer = new XMLSerializer();
+  report.querySelectorAll<SVGSVGElement>('.katex .delimsizing svg[viewBox]').forEach((svg) => {
+    const [, , width, height] = svg.getAttribute('viewBox')!.trim().split(/\s+/);
+    const drawing = svg.cloneNode(true) as SVGSVGElement;
+    drawing.removeAttribute('style');
+    drawing.setAttribute('width', width);
+    drawing.setAttribute('height', height);
+    drawing.setAttribute('fill', getComputedStyle(svg).color);
+    drawing.setAttribute('stroke', 'none');
+
+    const image = document.createElement('img');
+    image.alt = '';
+    image.className = 'pdf-delimiter';
+    image.src = `data:image/svg+xml,${encodeURIComponent(serializer.serializeToString(drawing))}`;
+    svg.replaceWith(image);
+  });
+}
+
 export async function exportExercisePdf(
   workbench: HTMLElement,
   onProgress?: (percent: number) => void,
@@ -271,6 +292,7 @@ export async function exportExercisePdf(
       import('html2canvas'),
     ]);
     await document.fonts.ready;
+    prepareDelimiters(report);
     await Promise.all(Array.from(report.querySelectorAll('img')).map((img) => img.decode()));
     report.querySelectorAll<HTMLElement>('.katex-display').forEach((el) => {
       const mathWidth =

@@ -35,6 +35,16 @@ function fixture() {
 
 it('genera un PDF A4 con metadatos, enlace al ejercicio y descarga, y limpia el documento temporal', async () => {
   const workbench = fixture();
+  const procedure = document.createElement('section');
+  procedure.className = 'procedure';
+  procedure.dataset.pdfSteps = JSON.stringify([
+    {
+      title: 'Matriz de cofactores',
+      math: ['C = \\begin{pmatrix}-8&4&1\\\\6&-3&-3\\\\7&-8&-2\\end{pmatrix}'],
+    },
+  ]);
+  workbench.querySelector('.results-column')!.append(procedure);
+  vi.spyOn(HTMLImageElement.prototype, 'decode').mockResolvedValue(undefined);
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
     width: 680,
     height: 50,
@@ -46,7 +56,12 @@ it('genera un PDF A4 con metadatos, enlace al ejercicio y descarga, y limpia el 
     left: 0,
     toJSON: () => ({}),
   });
-  vi.mocked(html2canvas).mockImplementation(async () => {
+  const delimiters: string[] = [];
+  vi.mocked(html2canvas).mockImplementation(async (block) => {
+    expect(block.querySelector('.delimsizing svg')).toBeNull();
+    block.querySelectorAll<HTMLImageElement>('.pdf-delimiter').forEach((image) => {
+      delimiters.push(decodeURIComponent(image.src.split(',')[1]));
+    });
     const canvas = document.createElement('canvas');
     canvas.width = 680;
     canvas.height = 50;
@@ -80,6 +95,12 @@ it('genera un PDF A4 con metadatos, enlace al ejercicio y descarga, y limpia el 
   expect(bytes).toContain('/Subtype /Link');
   expect(bytes).toContain(url);
   expect(bytes).toContain('Escanea el QR');
+  expect(delimiters).toHaveLength(2);
+  for (const source of delimiters) {
+    expect(source).toMatch(/width="[0-9]+" height="[0-9]+"/);
+    expect(source).toContain('viewBox="0 0 875 3600"');
+    expect(source).toContain('<path');
+  }
   expect(qr).toHaveBeenCalledWith(url, { errorCorrectionLevel: 'M' });
   expect(parseHash(hash).data).toEqual(JSON.parse(JSON.stringify(pdfState)));
   expect(progress[progress.length - 1]).toBe(100);
