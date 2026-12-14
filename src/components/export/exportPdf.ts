@@ -5,6 +5,8 @@ import type { Step } from '../../core/types';
 import { paginateBlocks } from './pagination';
 
 const WIDTH = 680;
+const RENDER_SCALE = 2;
+const STRETCHY_DELIMITER = '.katex .delimsizing svg[viewBox]';
 const STYLES = `
 .pdf-report { position: fixed; left: -10000px; top: 0; width: ${WIDTH}px; background: #fff; color: #172b3d; font: 16px/1.55 Arial, sans-serif; }
 .pdf-report .pdf-block { width: 100%; padding: 5px 0; margin: 0; background: #fff; box-sizing: border-box; }
@@ -19,7 +21,6 @@ const STYLES = `
 .pdf-report td, .pdf-report th { border: 1px solid #bcc8cf; padding: 10px 6px; text-align: center; overflow-wrap: anywhere; }
 .pdf-report .augmented-cell { border-left: 3px solid #406179; }
 .pdf-report img { display: block; max-width: 400px; width: 100%; height: auto; margin: auto; }
-.pdf-report .katex .pdf-delimiter { display: block; position: absolute; width: 100%; height: inherit; max-width: none; margin: 0; }
 .pdf-report .pdf-muted { color: #506575; font-size: 14px; }
 `;
 
@@ -257,24 +258,38 @@ function drawExerciseQr(
   pdf.text('El enlace conserva los datos de este ejercicio.', 15, y + 16);
 }
 
-/** Fija el tamaño del SVG antes de que html2canvas lo convierta en una imagen. */
-function prepareDelimiters(report: HTMLElement) {
-  const serializer = new XMLSerializer();
-  report.querySelectorAll<SVGSVGElement>('.katex .delimsizing svg[viewBox]').forEach((svg) => {
-    const [, , width, height] = svg.getAttribute('viewBox')!.trim().split(/\s+/);
-    const drawing = svg.cloneNode(true) as SVGSVGElement;
-    drawing.removeAttribute('style');
-    drawing.setAttribute('width', width);
-    drawing.setAttribute('height', height);
-    drawing.setAttribute('fill', getComputedStyle(svg).color);
-    drawing.setAttribute('stroke', 'none');
-
-    const image = document.createElement('img');
-    image.alt = '';
-    image.className = 'pdf-delimiter';
-    image.src = `data:image/svg+xml,${encodeURIComponent(serializer.serializeToString(drawing))}`;
-    svg.replaceWith(image);
-  });
+/** Dibuja los delimitadores con sus dimensiones originales sobre la captura del bloque. */
+function paintDelimiters(block: HTMLElement, canvas: HTMLCanvasElement) {
+  const delimiters = block.querySelectorAll<SVGSVGElement>(STRETCHY_DELIMITER);
+  if (!delimiters.length) return;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('No se pudieron dibujar los delimitadores del PDF.');
+  const origin = block.getBoundingClientRect();
+  context.save();
+  for (const svg of delimiters) {
+    const [viewX, viewY, viewWidth, viewHeight] = svg
+      .getAttribute('viewBox')!
+      .trim()
+      .split(/\s+/)
+      .map(Number);
+    const bounds = svg.getBoundingClientRect();
+    const fit = Math.min(bounds.width / viewWidth, bounds.height / viewHeight);
+    const left = bounds.left - origin.left + (bounds.width - viewWidth * fit) / 2 - viewX * fit;
+    const top = bounds.top - origin.top + (bounds.height - viewHeight * fit) / 2 - viewY * fit;
+    context.setTransform(
+      fit * RENDER_SCALE,
+      0,
+      0,
+      fit * RENDER_SCALE,
+      left * RENDER_SCALE,
+      top * RENDER_SCALE,
+    );
+    for (const path of svg.querySelectorAll('path[d]')) {
+      context.fillStyle = getComputedStyle(path).color;
+      context.fill(new Path2D(path.getAttribute('d')!));
+    }
+  }
+  context.restore();
 }
 
 export async function exportExercisePdf(
@@ -292,7 +307,6 @@ export async function exportExercisePdf(
       import('html2canvas'),
     ]);
     await document.fonts.ready;
-    prepareDelimiters(report);
     await Promise.all(Array.from(report.querySelectorAll('img')).map((img) => img.decode()));
     report.querySelectorAll<HTMLElement>('.katex-display').forEach((el) => {
       const mathWidth =
@@ -320,7 +334,7 @@ export async function exportExercisePdf(
       while (pdf.getNumberOfPages() < placement.page) pdf.addPage();
       pdf.setPage(placement.page);
       const canvas = await html2canvas(block, {
-        scale: 2,
+        scale: RENDER_SCALE,
         backgroundColor: '#ffffff',
         logging: false,
         windowWidth: 1200,
@@ -328,9 +342,11 @@ export async function exportExercisePdf(
         scrollY: 0,
         ignoreElements: (el) =>
           el.id === 'root' ||
+          el.matches(STRETCHY_DELIMITER) ||
           (el.classList.contains('pdf-block') && el !== block) ||
           (el.classList.contains('pdf-report') && el !== report),
       });
+      paintDelimiters(block, canvas);
       const width = Math.min(180, (placement.height * canvas.width) / canvas.height);
       pdf.addImage(canvas, 'PNG', 15, placement.y, width, placement.height, undefined, 'FAST');
       canvas.width = canvas.height = 0;

@@ -21,6 +21,7 @@ vi.mock('jspdf', async (loadOriginal) => {
 vi.mock('html2canvas', () => ({ default: vi.fn() }));
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   document.body.innerHTML = '';
 });
 function fixture() {
@@ -44,7 +45,6 @@ it('genera un PDF A4 con metadatos, enlace al ejercicio y descarga, y limpia el 
     },
   ]);
   workbench.querySelector('.results-column')!.append(procedure);
-  vi.spyOn(HTMLImageElement.prototype, 'decode').mockResolvedValue(undefined);
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
     width: 680,
     height: 50,
@@ -56,13 +56,19 @@ it('genera un PDF A4 con metadatos, enlace al ejercicio y descarga, y limpia el 
     left: 0,
     toJSON: () => ({}),
   });
-  const delimiters: string[] = [];
-  vi.mocked(html2canvas).mockImplementation(async (block) => {
-    expect(block.querySelector('.delimsizing svg')).toBeNull();
-    block.querySelectorAll<HTMLImageElement>('.pdf-delimiter').forEach((image) => {
-      delimiters.push(decodeURIComponent(image.src.split(',')[1]));
+  const pathConstructor = vi.fn(function (path: string) {
+    return { path };
+  });
+  vi.stubGlobal('Path2D', pathConstructor);
+  const paint = { save: vi.fn(), setTransform: vi.fn(), fill: vi.fn(), restore: vi.fn() };
+  vi.mocked(html2canvas).mockImplementation(async (block, options) => {
+    const delimiters = [...block.querySelectorAll<SVGSVGElement>('.delimsizing svg')];
+    delimiters.forEach((svg, index) => {
+      expect(options?.ignoreElements?.(svg)).toBe(true);
+      svg.getBoundingClientRect = () => new DOMRect(18 + index * 100, 4, 14, 57.6);
     });
     const canvas = document.createElement('canvas');
+    canvas.getContext = vi.fn(() => paint) as unknown as typeof canvas.getContext;
     canvas.width = 680;
     canvas.height = 50;
     canvas.toDataURL = () =>
@@ -95,12 +101,10 @@ it('genera un PDF A4 con metadatos, enlace al ejercicio y descarga, y limpia el 
   expect(bytes).toContain('/Subtype /Link');
   expect(bytes).toContain(url);
   expect(bytes).toContain('Escanea el QR');
-  expect(delimiters).toHaveLength(2);
-  for (const source of delimiters) {
-    expect(source).toMatch(/width="[0-9]+" height="[0-9]+"/);
-    expect(source).toContain('viewBox="0 0 875 3600"');
-    expect(source).toContain('<path');
-  }
+  expect(pathConstructor).toHaveBeenCalledTimes(2);
+  expect(paint.setTransform).toHaveBeenNthCalledWith(1, 0.032, 0, 0, 0.032, 36, 8);
+  expect(paint.setTransform).toHaveBeenNthCalledWith(2, 0.032, 0, 0, 0.032, 236, 8);
+  expect(paint.fill).toHaveBeenCalledTimes(2);
   expect(qr).toHaveBeenCalledWith(url, { errorCorrectionLevel: 'M' });
   expect(parseHash(hash).data).toEqual(JSON.parse(JSON.stringify(pdfState)));
   expect(progress[progress.length - 1]).toBe(100);
