@@ -6,7 +6,7 @@ export const TOPICS = [
   {
     id: 'transformaciones',
     title: 'Transformaciones lineales',
-    action: 'Cambia de base o transforma una imagen',
+    action: 'Cambia de base o calcula la imagen de una matriz',
     mark: '↔',
   },
   {

@@ -16,18 +16,18 @@ En la portada, elige **Probar un sistema de ecuaciones** para abrir el editor de
 
 - **Vectores:** normas, productos, ángulos, rectas, planos y una escena 3D que puedes explorar con ratón, tacto o teclado.
 - **Espacios vectoriales:** comprueba si un vector es combinación lineal de otros y calcula una base y la dimensión del subespacio generado. Con **Gram–Schmidt** puedes construir una base ortogonal y normalizarla para obtener una base ortonormal.
-- **Transformaciones lineales:** calcula núcleo, imagen, rango y nulidad. Explora rotaciones, escalas, cizallamientos y reflexiones en 2D, cambia las coordenadas de un vector y la matriz de una transformación entre dos bases de dimensión 2 o 3, o rota y escala una imagen de ejemplo o de tu dispositivo.
+- **Transformaciones lineales:** calcula núcleo, imagen, rango y nulidad. Explora rotaciones, escalas, cizallamientos y reflexiones en 2D, cambia las coordenadas de un vector y la matriz de una transformación entre dos bases de dimensión 2 o 3, o calcula la imagen de una matriz y comprueba si existe una preimagen para un vector de salida.
 - **Valores y vectores propios:** explora el polinomio característico, los espacios propios y la diagonalización exacta cuando el motor puede calcularla. En **Explora PageRank**, cambia las conexiones entre cuatro páginas y observa sus puntuaciones en cada iteración.
 - **Herramientas:** resuelve sistemas lineales, comprueba la independencia lineal y calcula determinantes, inversas y reducciones de Gauss–Jordan. El resultado distingue solución única, conjunto vacío e infinitas soluciones e indica cuándo los parámetros pueden tomar cualquier valor real.
-- **Biblioteca:** recursos audiovisuales organizados por tema.
+- **Biblioteca:** filtra videos por tema y abre su ejercicio relacionado.
 
-El botón **Zoom** en la barra superior amplía el texto y las fórmulas hasta el 200 %. Incluye controles para aumentar, reducir y restablecer el tamaño, y guarda la última elección en el navegador. Los editores aceptan fracciones exactas y pegado de celdas desde una hoja de cálculo.
+Usa **−** y **+** en la barra superior para reducir o ampliar el texto y las fórmulas hasta el 200 %. Pulsa el porcentaje para restablecer el tamaño. LinearPy guarda la última elección en el navegador. Los editores aceptan fracciones exactas y pegado de celdas desde una hoja de cálculo.
 
 ## Comparte y continúa
 
 Los ejercicios se pueden compartir mediante un enlace o un código QR. Los borradores se guardan en el almacenamiento local del navegador; no hay cuentas de estudiantes ni una base de datos que recoja sus ejercicios.
 
-El botón **Descargar PDF** guarda los datos actuales, el resultado y el procedimiento completo, incluidos los pasos cerrados en pantalla. El documento contiene un enlace para volver al ejercicio. Puedes descargarlo o abrirlo en el visor de tu navegador para compartirlo desde el móvil. Las ecuaciones de varios renglones conservan la alineación de los signos de igualdad en el PDF. La escena 3D se consulta mediante el enlace interactivo. Los enlaces de la práctica con imágenes guardan ángulo y escala. Las imágenes cargadas desde tu dispositivo se procesan localmente y el enlace abre la imagen de ejemplo.
+El botón **Descargar PDF** guarda los datos actuales, el resultado y el procedimiento completo, incluidos los pasos cerrados en pantalla. El documento incluye un enlace y un código QR en la primera página que abren el ejercicio con los datos de la pestaña exportada, incluso desde la hoja impresa. Puedes descargarlo o abrirlo en el visor de tu navegador para compartirlo desde el móvil. Las ecuaciones de varios renglones conservan la alineación de los signos de igualdad en el PDF. La escena 3D se consulta mediante el enlace interactivo.
 
 ## Precisión
 

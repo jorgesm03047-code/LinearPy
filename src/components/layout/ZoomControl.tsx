@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const MIN = 100;
 const MAX = 200;
@@ -15,7 +15,6 @@ export function ZoomControl() {
     }
     return MIN;
   });
-  const summary = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -31,45 +30,36 @@ export function ZoomControl() {
   }, [size]);
 
   return (
-    <details
-      className="zoom-control"
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && event.currentTarget.open) {
-          event.currentTarget.open = false;
-          summary.current?.focus();
-        }
-      }}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-      }}
-    >
-      <summary ref={summary} className="btn btn-outline">
-        Zoom
-      </summary>
-      <div className="zoom-panel">
-        <p>
-          Tamaño de lectura <output aria-live="polite">{size}%</output>
-        </p>
-        <button
-          type="button"
-          className="btn btn-outline"
-          aria-disabled={size === MAX}
-          onClick={() => setSize((value) => Math.min(MAX, value + STEP))}
-        >
-          Aumentar
-        </button>
-        <button
-          type="button"
-          className="btn btn-outline"
-          aria-disabled={size === MIN}
-          onClick={() => setSize((value) => Math.max(MIN, value - STEP))}
-        >
-          Reducir
-        </button>
-        <button type="button" className="btn btn-outline" onClick={() => setSize(MIN)}>
-          Restablecer
-        </button>
-      </div>
-    </details>
+    <div className="zoom-control" role="group" aria-label="Zoom">
+      <button
+        type="button"
+        className="zoom-step"
+        aria-label="Reducir zoom"
+        aria-disabled={size === MIN}
+        onClick={() => setSize((value) => Math.max(MIN, value - STEP))}
+      >
+        −
+      </button>
+      <button
+        type="button"
+        className="zoom-reset"
+        aria-label={`Zoom ${size} %. Restablecer tamaño`}
+        onClick={() => setSize(MIN)}
+      >
+        {size}%
+      </button>
+      <button
+        type="button"
+        className="zoom-step"
+        aria-label="Aumentar zoom"
+        aria-disabled={size === MAX}
+        onClick={() => setSize((value) => Math.min(MAX, value + STEP))}
+      >
+        +
+      </button>
+      <span className="sr-only" role="status">
+        Zoom {size} %
+      </span>
+    </div>
   );
 }

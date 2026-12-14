@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Latex } from '../math/Latex';
+import { ExerciseLink } from '../export/ExerciseLink';
 import { Rational } from '../../core/rational';
 
 export function ModuleHeading({
@@ -134,6 +135,7 @@ export function VectorInput({
 }
 
 export function Workbench({ children }: { children: React.ReactNode }) {
+  const getExerciseUrl = useContext(ExerciseLink);
   const [view, setView] = useState<'editor' | 'result'>('editor');
   const [exporting, setExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState(0);
@@ -157,7 +159,7 @@ export function Workbench({ children }: { children: React.ReactNode }) {
     downloadRef.current = '';
     try {
       const { exportExercisePdf } = await import('../export/exportPdf');
-      const file = await exportExercisePdf(root.current, setExportProgress);
+      const file = await exportExercisePdf(root.current, setExportProgress, getExerciseUrl?.());
       if (!root.current) return;
       const url = URL.createObjectURL(file.blob);
       downloadRef.current = url;

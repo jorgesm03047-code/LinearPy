@@ -4,7 +4,7 @@ import { analyzeSubspaces, composeLab, m2Latex, type Lab2DParams } from '../core
 import { parseGrid } from '../core/matrix';
 import {
   DEFAULT_BASES,
-  DEFAULT_IMAGE,
+  DEFAULT_MATRIX_IMAGE,
   DEFAULTS,
   useExercise,
   type ModuleProps,
@@ -15,7 +15,7 @@ import { TransformCanvas2D } from '../components/visuals/TransformCanvas2D';
 import { Latex } from '../components/math/Latex';
 import { EmptyResult, ModuleHeading, Note, Result, Tabs } from '../components/ui/Workspace';
 import { CambioBase } from './CambioBase';
-import { ImagenModule } from './ImagenModule';
+import { ImagenMatriz } from './ImagenMatriz';
 const SLIDERS: {
   key: keyof Omit<Lab2DParams, 'reflect'>;
   label: string;
@@ -47,13 +47,16 @@ export function TransformacionesModule(props: ModuleProps) {
           { id: 'subespacios', label: 'Núcleo e imagen' },
           { id: 'lab', label: 'Laboratorio 2D' },
           { id: 'bases', label: 'Cambio de base' },
-          { id: 'imagen', label: 'Transforma una imagen' },
+          { id: 'imagen', label: 'Imagen de una matriz' },
         ]}
       />
       {s.tab === 'bases' ? (
         <CambioBase state={s.bases ?? DEFAULT_BASES} onChange={(bases) => update({ bases })} />
       ) : s.tab === 'imagen' ? (
-        <ImagenModule state={s.image ?? DEFAULT_IMAGE} onChange={(image) => update({ image })} />
+        <ImagenMatriz
+          state={s.imageMatrix ?? DEFAULT_MATRIX_IMAGE}
+          onChange={(imageMatrix) => update({ imageMatrix })}
+        />
       ) : (
         <Workbench>
           <aside className="editor-panel">

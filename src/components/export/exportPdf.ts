@@ -1,4 +1,6 @@
 import katex from 'katex';
+import QRCode from 'qrcode';
+import type { jsPDF as PdfDocument } from 'jspdf';
 import type { Step } from '../../core/types';
 import { paginateBlocks } from './pagination';
 
@@ -61,7 +63,7 @@ function cleanClone(source: Element) {
   return clone;
 }
 
-export function createReport(workbench: HTMLElement) {
+export function createReport(workbench: HTMLElement, url = location.href) {
   const results = workbench.querySelector('.results-column');
   if (
     !results ||
@@ -209,14 +211,59 @@ export function createReport(workbench: HTMLElement) {
       'Material de apoyo educativo. Las aproximaciones se identifican en el procedimiento.',
     ),
   );
-  return { report, title, topic, url: location.href };
+  return { report, title, topic, url };
+}
+
+const QR_MARGIN = 4;
+
+function drawExerciseQr(
+  pdf: PdfDocument,
+  modules: ReturnType<typeof QRCode.create>['modules'],
+  size: number,
+  url: string,
+) {
+  const unit = size / (modules.size + 2 * QR_MARGIN);
+  const x = 195 - size;
+  const y = 26;
+  pdf.setFillColor(255, 255, 255);
+  pdf.rect(x, y, size, size, 'F');
+  pdf.setFillColor(0, 0, 0);
+  for (let row = 0; row < modules.size; row++) {
+    for (let start = 0; start < modules.size;) {
+      if (!modules.get(row, start)) {
+        start++;
+        continue;
+      }
+      let end = start + 1;
+      while (end < modules.size && modules.get(row, end)) end++;
+      pdf.rect(
+        x + (start + QR_MARGIN) * unit,
+        y + (row + QR_MARGIN) * unit,
+        (end - start) * unit,
+        unit,
+        'F',
+      );
+      start = end;
+    }
+  }
+  pdf.link(x, y, size, size, { url });
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(12);
+  pdf.setTextColor(23, 43, 61);
+  pdf.text('Escanea el QR para abrir el ejercicio', 15, y + 10);
+  pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(9);
+  pdf.text('El enlace conserva los datos de este ejercicio.', 15, y + 16);
 }
 
 export async function exportExercisePdf(
   workbench: HTMLElement,
   onProgress?: (percent: number) => void,
+  exerciseUrl?: string,
 ) {
-  const { report, title, topic, url } = createReport(workbench);
+  const { report, title, topic, url } = createReport(workbench, exerciseUrl);
+  const { modules } = QRCode.create(url, { errorCorrectionLevel: url.length <= 800 ? 'M' : 'L' });
+  const qrSize = Math.max(32, (modules.size + 2 * QR_MARGIN) * 0.42);
   document.body.append(report);
   try {
     const [{ jsPDF }, { default: html2canvas }] = await Promise.all([
@@ -231,12 +278,13 @@ export async function exportExercisePdf(
       if (mathWidth > WIDTH - 8) el.style.fontSize = `${((WIDTH - 8) / mathWidth) * 100}%`;
     });
     const blocks = Array.from(report.querySelectorAll<HTMLElement>(':scope > .pdf-block'));
-    const plan = paginateBlocks(
-      blocks.map((el) => ({
+    const [, ...plan] = paginateBlocks([
+      { height: qrSize },
+      ...blocks.map((el) => ({
         height: (el.getBoundingClientRect().height * 180) / WIDTH,
         keepWithNext: el.dataset.keep === 'true',
       })),
-    );
+    ]);
     const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
     pdf.setProperties({
       title: `LinearPy - ${title}`,
@@ -244,6 +292,7 @@ export async function exportExercisePdf(
       author: 'LinearPy',
       creator: 'LinearPy',
     });
+    drawExerciseQr(pdf, modules, qrSize, url);
     for (const [index, block] of blocks.entries()) {
       const placement = plan[index];
       while (pdf.getNumberOfPages() < placement.page) pdf.addPage();

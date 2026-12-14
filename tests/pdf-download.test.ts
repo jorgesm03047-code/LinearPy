@@ -2,6 +2,9 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import type { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
+import { DEFAULTS, reportExerciseState } from '../src/core/exercise';
+import { buildHash, parseHash } from '../src/core/share';
+import QRCode from 'qrcode';
 import { exportExercisePdf } from '../src/components/export/exportPdf';
 
 const state = vi.hoisted(() => ({ pdf: null as jsPDF | null }));
@@ -52,7 +55,21 @@ it('genera un PDF A4 con metadatos, enlace al ejercicio y descarga, y limpia el 
     return canvas;
   });
   const progress: number[] = [];
-  const file = await exportExercisePdf(workbench, (percent) => progress.push(percent));
+  const pdfState = reportExerciseState('matrices', {
+    ...DEFAULTS,
+    matrices: {
+      ...DEFAULTS.matrices,
+      tab: 'sel',
+      selGrid: [
+        ['1', '1', '9'],
+        ['2', '2', '18'],
+      ],
+    },
+  });
+  const hash = buildHash('matrices', pdfState);
+  const url = `https://linearpy.jorgesm03047.workers.dev/${hash}`;
+  const qr = vi.spyOn(QRCode, 'create');
+  const file = await exportExercisePdf(workbench, (percent) => progress.push(percent), url);
   expect(file.filename).toMatch(/^linearpy-matrices-\d{4}-\d{2}-\d{2}\.pdf$/);
   expect(file.blob.type).toBe('application/pdf');
   expect(file.blob.size).toBeGreaterThan(500);
@@ -61,7 +78,10 @@ it('genera un PDF A4 con metadatos, enlace al ejercicio y descarga, y limpia el 
   const bytes = new TextDecoder().decode(state.pdf!.output('arraybuffer'));
   expect(bytes).toMatch(/^%PDF-/);
   expect(bytes).toContain('/Subtype /Link');
-  expect(bytes).toContain(location.href);
+  expect(bytes).toContain(url);
+  expect(bytes).toContain('Escanea el QR');
+  expect(qr).toHaveBeenCalledWith(url, { errorCorrectionLevel: 'M' });
+  expect(parseHash(hash).data).toEqual(JSON.parse(JSON.stringify(pdfState)));
   expect(progress[progress.length - 1]).toBe(100);
   expect(document.querySelector('.pdf-report')).toBeNull();
 });
@@ -70,4 +90,25 @@ it('elimina el documento temporal si falla el renderizado, permitiendo volver a 
   vi.mocked(html2canvas).mockRejectedValueOnce(new Error('Error de captura'));
   await expect(exportExercisePdf(fixture())).rejects.toThrow('Error de captura');
   expect(document.querySelector('.pdf-report')).toBeNull();
+});
+
+it('conserva una matriz grande en un QR y elimina espacios que no cambian su valor', () => {
+  const padded = `7${'\u3000'.repeat(31)}`;
+  const grid = Array.from({ length: 5 }, () => Array<string>(5).fill(padded));
+  const target = grid.map(() => [padded]);
+  const snapshot = reportExerciseState('transformaciones', {
+    ...DEFAULTS,
+    transformaciones: {
+      ...DEFAULTS.transformaciones,
+      tab: 'imagen',
+      imageMatrix: { grid, target },
+    },
+  });
+  const hash = buildHash('transformaciones', snapshot);
+  const restored = parseHash(hash);
+  expect(restored.invalid).toBe(false);
+  expect(restored.data).toMatchObject({
+    imageMatrix: { grid: grid.map((row) => row.map(() => '7')), target: target.map(() => ['7']) },
+  });
+  expect(() => QRCode.create(`https://linearpy.jorgesm03047.workers.dev/${hash}`)).not.toThrow();
 });

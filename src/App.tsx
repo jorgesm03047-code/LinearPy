@@ -4,10 +4,12 @@ import {
   DEFAULTS,
   isExerciseRoute,
   readDrafts,
+  reportExerciseState,
   validateExercise,
-  type MatrixState,
+  type Exercises,
 } from './core/exercise';
 import { Header } from './components/layout/Header';
+import { ExerciseLink } from './components/export/ExerciseLink';
 import { Footer } from './components/layout/Footer';
 import { ShareModal } from './components/share/ShareModal';
 import { InicioModule } from './modules/InicioModule';
@@ -31,7 +33,7 @@ const ReferenciasModule = lazy(() =>
 );
 export const App: React.FC = () => {
   const [route, setRoute] = useState<RouteId>('inicio');
-  const [states, setStates] = useState<Record<string, unknown>>(() => ({
+  const [states, setStates] = useState<Exercises>(() => ({
     ...DEFAULTS,
     ...readDrafts(),
   }));
@@ -52,7 +54,7 @@ export const App: React.FC = () => {
         if (parsed.openSystems) {
           setStates((prev) => ({
             ...prev,
-            matrices: { ...(prev.matrices as MatrixState), tab: 'sel' },
+            matrices: { ...prev.matrices, tab: 'sel' },
           }));
         }
         setNotice('');
@@ -83,7 +85,7 @@ export const App: React.FC = () => {
     if (openSystems) {
       setStates((prev) => ({
         ...prev,
-        matrices: { ...(prev.matrices as MatrixState), tab: 'sel' },
+        matrices: { ...prev.matrices, tab: 'sel' },
       }));
     }
     setRoute(next);
@@ -91,16 +93,21 @@ export const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     requestAnimationFrame(() => document.getElementById('main-content')?.focus());
   };
+  const exerciseUrl = (forReport = false) => {
+    const data = isExerciseRoute(route)
+      ? forReport
+        ? reportExerciseState(route, states)
+        : states[route]
+      : undefined;
+    return `${location.origin}${location.pathname}${buildHash(route, data)}`;
+  };
+
   return (
     <div className="app-container">
       <Header
         currentRoute={route}
         onNavigate={navigate}
-        onOpenShare={() =>
-          setShareUrl(
-            `${location.origin}${location.pathname}${buildHash(route, isExerciseRoute(route) ? states[route] : undefined)}`,
-          )
-        }
+        onOpenShare={() => setShareUrl(exerciseUrl())}
       />
       <main className="main-content" id="main-content" tabIndex={-1}>
         {notice && (
@@ -116,31 +123,36 @@ export const App: React.FC = () => {
             </button>
           </div>
         )}
-        <Suspense
-          fallback={
-            <div className="loading-state" role="status">
-              Preparando tu espacio de trabajo…
-            </div>
-          }
-        >
-          {route === 'inicio' && <InicioModule onNavigate={navigate} />}
-          {route === 'vectores' && (
-            <VectoresModule initialState={states.vectores} onStateChange={update} />
-          )}
-          {route === 'espacios' && (
-            <EspaciosModule initialState={states.espacios} onStateChange={update} />
-          )}
-          {route === 'matrices' && (
-            <MatricesModule initialState={states.matrices} onStateChange={update} />
-          )}
-          {route === 'transformaciones' && (
-            <TransformacionesModule initialState={states.transformaciones} onStateChange={update} />
-          )}
-          {route === 'diagonalizacion' && (
-            <DiagonalizacionModule initialState={states.diagonalizacion} onStateChange={update} />
-          )}
-          {route === 'referencias' && <ReferenciasModule />}
-        </Suspense>
+        <ExerciseLink.Provider value={() => exerciseUrl(true)}>
+          <Suspense
+            fallback={
+              <div className="loading-state" role="status">
+                Preparando tu espacio de trabajo…
+              </div>
+            }
+          >
+            {route === 'inicio' && <InicioModule onNavigate={navigate} />}
+            {route === 'vectores' && (
+              <VectoresModule initialState={states.vectores} onStateChange={update} />
+            )}
+            {route === 'espacios' && (
+              <EspaciosModule initialState={states.espacios} onStateChange={update} />
+            )}
+            {route === 'matrices' && (
+              <MatricesModule initialState={states.matrices} onStateChange={update} />
+            )}
+            {route === 'transformaciones' && (
+              <TransformacionesModule
+                initialState={states.transformaciones}
+                onStateChange={update}
+              />
+            )}
+            {route === 'diagonalizacion' && (
+              <DiagonalizacionModule initialState={states.diagonalizacion} onStateChange={update} />
+            )}
+            {route === 'referencias' && <ReferenciasModule onNavigate={navigate} />}
+          </Suspense>
+        </ExerciseLink.Provider>
       </main>
       <Footer />
       <ShareModal isOpen={!!shareUrl} url={shareUrl} onClose={() => setShareUrl('')} />

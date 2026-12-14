@@ -99,8 +99,29 @@ export const Header: React.FC<{
         </div>
         <div className="topbar-actions">
           <ZoomControl />
-          <button type="button" className="btn btn-outline share-button" onClick={onOpenShare}>
-            Compartir
+          <button
+            type="button"
+            className="btn btn-outline share-button"
+            onClick={onOpenShare}
+            aria-label="Compartir"
+          >
+            <span className="share-text">Compartir</span>
+            <svg
+              className="share-icon"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 16V3m-4 4 4-4 4 4M5 12v8h14v-8"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </button>
         </div>
       </header>

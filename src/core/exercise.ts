@@ -21,7 +21,7 @@ export interface TransformState {
   tfGrid: string[][];
   labParams: Lab2DParams;
   bases?: BasisState;
-  image?: ImageState;
+  imageMatrix?: ImageMatrixState;
 }
 export interface BasisState {
   from: string[][];
@@ -29,9 +29,9 @@ export interface BasisState {
   coordinates: string[][];
   transform: string[][];
 }
-export interface ImageState {
-  angle: number;
-  scale: number;
+export interface ImageMatrixState {
+  grid: string[][];
+  target: string[][];
 }
 export interface SpacesState {
   tab: 'combinaciones' | 'gram';
@@ -75,7 +75,14 @@ export const DEFAULT_BASES: BasisState = {
     ['0', '1'],
   ],
 };
-export const DEFAULT_IMAGE: ImageState = { angle: 35, scale: 0.85 };
+export const DEFAULT_MATRIX_IMAGE: ImageMatrixState = {
+  grid: [
+    ['1', '2'],
+    ['2', '4'],
+    ['0', '0'],
+  ],
+  target: [['2'], ['4'], ['0']],
+};
 export const DEFAULT_RANK: PageRankState = {
   links: [
     [false, true, true, false],
@@ -220,10 +227,10 @@ export function validateExercise(route: RouteId, input: unknown): boolean {
   return (
     tab(input.tab, ['subespacios', 'lab', 'bases', 'imagen']) &&
     (input.bases === undefined || validBases(input.bases)) &&
-    (input.image === undefined ||
-      (object(input.image) &&
-        between(input.image.angle, -180, 180) &&
-        between(input.image.scale, 0, 2))) &&
+    (input.imageMatrix === undefined ||
+      (object(input.imageMatrix) &&
+        grid(input.imageMatrix.grid, 1) &&
+        coordinateColumn(input.imageMatrix.target, input.imageMatrix.grid.length))) &&
     grid(input.tfGrid) &&
     object(p) &&
     typeof p.reflect === 'boolean' &&
@@ -261,4 +268,75 @@ export function readDrafts(): Record<string, unknown> {
   } catch {
     return {};
   }
+}
+
+const reportVector = (values: string[]) => values.map((value) => value.replace(/\s+/g, ''));
+const reportGrid = (values: string[][]) => values.map(reportVector);
+
+/** Guarda los datos visibles y usa los valores iniciales de las demás pestañas. */
+export function reportExerciseState(route: ExerciseRoute, states: Exercises) {
+  if (route === 'vectores') {
+    const { tab, operation, u, v, p0, d } = states.vectores;
+    return {
+      tab,
+      operation,
+      u: reportVector(u),
+      v: reportVector(v),
+      p0: reportVector(p0),
+      d: reportVector(d),
+    };
+  }
+  if (route === 'matrices') {
+    const state = states.matrices;
+    const key = state.tab === 'sel' ? 'selGrid' : state.tab === 'li' ? 'liGrid' : 'matrixGrid';
+    return {
+      ...DEFAULTS.matrices,
+      tab: state.tab,
+      operation: state.operation,
+      [key]: reportGrid(state[key]),
+    };
+  }
+  if (route === 'transformaciones') {
+    const state = states.transformaciones;
+    const defaults = { ...DEFAULTS.transformaciones, tab: state.tab };
+    switch (state.tab) {
+      case 'lab': {
+        const { angle, scaleX, scaleY, shearX, shearY, reflect } = state.labParams;
+        return { ...defaults, labParams: { angle, scaleX, scaleY, shearX, shearY, reflect } };
+      }
+      case 'bases': {
+        const { from, to, coordinates, transform } = state.bases ?? DEFAULT_BASES;
+        return {
+          ...defaults,
+          bases: {
+            from: reportGrid(from),
+            to: reportGrid(to),
+            coordinates: reportGrid(coordinates),
+            transform: reportGrid(transform),
+          },
+        };
+      }
+      case 'imagen': {
+        const { grid, target } = state.imageMatrix ?? DEFAULT_MATRIX_IMAGE;
+        return { ...defaults, imageMatrix: { grid: reportGrid(grid), target: reportGrid(target) } };
+      }
+      case 'subespacios':
+        return { ...defaults, tfGrid: reportGrid(state.tfGrid) };
+    }
+  }
+  if (route === 'espacios') {
+    const { tab, generators, target, normalize } = states.espacios;
+    return {
+      tab,
+      generators: reportGrid(generators),
+      target: tab === 'gram' ? generators.map(() => ['0']) : reportGrid(target),
+      normalize,
+    };
+  }
+  const { grid, tab, pageRank } = states.diagonalizacion;
+  if (tab === 'pagerank') {
+    const { links, iterations } = pageRank ?? DEFAULT_RANK;
+    return { ...DEFAULTS.diagonalizacion, tab, pageRank: { links, iterations } };
+  }
+  return { grid: reportGrid(grid), tab };
 }

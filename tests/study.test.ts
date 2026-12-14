@@ -75,6 +75,24 @@ describe('conjuntos solución', () => {
 });
 
 describe('nuevos ejercicios', () => {
+  it('abre enlaces de imagen anteriores y valida el nuevo vector de salida', () => {
+    const legacy = {
+      ...DEFAULTS.transformaciones,
+      tab: 'imagen',
+      image: { angle: 35, scale: 0.85 },
+    };
+    expect(parseHash(buildHash('transformaciones', legacy)).invalid).toBe(false);
+    const imageMatrix = { grid: [['1'], ['2'], ['0']], target: [['3'], ['6'], ['0']] };
+    const exercise = { ...legacy, imageMatrix };
+    expect(parseHash(buildHash('transformaciones', exercise)).data).toEqual(exercise);
+    expect(
+      validateExercise('transformaciones', {
+        ...exercise,
+        imageMatrix: { ...imageMatrix, target: [['3'], ['6']] },
+      }),
+    ).toBe(false);
+  });
+
   it('elige columnas de la matriz original y detecta objetivos dentro y fuera', () => {
     const generators = matrix([
       [1, 0, 2],
